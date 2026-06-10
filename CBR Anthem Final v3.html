@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The CBR Anthem</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: Calibri, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 20px 48px;
+  color: #fff;
+  position: relative;
+  overflow-x: hidden;
+  background: #0a0a0a;
+}
+
+/* Animated gradient background */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(135deg, #0d0d0d, #1a0a2e, #0d1a0d, #2e0a0a, #0a1a2e);
+  background-size: 400% 400%;
+  animation: bgShift 8s ease infinite;
+}
+@keyframes bgShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Spotlight beams — proper cone shape from top */
+.spotlights {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.spot {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 60px solid transparent;
+  border-right: 60px solid transparent;
+  border-top: 100vh solid transparent;
+  transform-origin: top center;
+  animation: sweep 4s ease-in-out infinite;
+  opacity: 0.13;
+  filter: blur(18px);
+}
+.spot:nth-child(1) { left: 10%;  border-top-color: rgba(61,232,154,0.7);  animation-delay: 0s;   animation-duration: 3.5s; }
+.spot:nth-child(2) { left: 28%;  border-top-color: rgba(176,126,232,0.7); animation-delay: 0.7s; animation-duration: 4.2s; }
+.spot:nth-child(3) { left: 46%;  border-top-color: rgba(245,166,35,0.7);  animation-delay: 1.3s; animation-duration: 3.8s; }
+.spot:nth-child(4) { left: 64%;  border-top-color: rgba(255,107,157,0.7); animation-delay: 0.4s; animation-duration: 4.5s; }
+.spot:nth-child(5) { left: 82%;  border-top-color: rgba(61,232,154,0.7);  animation-delay: 1.9s; animation-duration: 3.2s; }
+/* Bright source dot at top of each beam */
+.spot-source {
+  position: absolute;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  filter: blur(3px);
+  animation: sweepDot 4s ease-in-out infinite;
+}
+.spot-source:nth-child(6)  { left: calc(10% + 53px);  background: #3de89a; box-shadow: 0 0 20px 8px #3de89a;  animation-delay: 0s;   animation-duration: 3.5s; }
+.spot-source:nth-child(7)  { left: calc(28% + 53px);  background: #b07ee8; box-shadow: 0 0 20px 8px #b07ee8;  animation-delay: 0.7s; animation-duration: 4.2s; }
+.spot-source:nth-child(8)  { left: calc(46% + 53px);  background: #f5a623; box-shadow: 0 0 20px 8px #f5a623;  animation-delay: 1.3s; animation-duration: 3.8s; }
+.spot-source:nth-child(9)  { left: calc(64% + 53px);  background: #ff6b9d; box-shadow: 0 0 20px 8px #ff6b9d;  animation-delay: 0.4s; animation-duration: 4.5s; }
+.spot-source:nth-child(10) { left: calc(82% + 53px);  background: #3de89a; box-shadow: 0 0 20px 8px #3de89a;  animation-delay: 1.9s; animation-duration: 3.2s; }
+@keyframes sweep {
+  0%, 100% { transform: rotate(-18deg); }
+  50%       { transform: rotate(18deg);  }
+}
+@keyframes sweepDot {
+  0%, 100% { transform: translateX(-60px); }
+  50%       { transform: translateX(60px);  }
+}
+
+/* Floating music notes */
+.notes-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.note {
+  position: absolute;
+  font-size: 1.4em;
+  opacity: 0;
+  animation: floatNote linear infinite;
+}
+@keyframes floatNote {
+  0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.4; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+/* Crowd silhouette — prominent, lit from below */
+.crowd-wrap {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 160px;
+  z-index: 3;
+  pointer-events: none;
+}
+/* Stage floor glow behind crowd */
+.crowd-glow {
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 50px;
+  background: linear-gradient(to top, rgba(61,232,154,0.18), rgba(176,126,232,0.08), transparent);
+  animation: stageFlash 0.9s ease-in-out infinite alternate;
+}
+.crowd {
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 160px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 4px;
+}
+.person {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: sway 1.2s ease-in-out infinite;
+}
+/* Body */
+.person .body {
+  width: 22px;
+  background: #1a1a2e;
+  border-radius: 4px 4px 0 0;
+  border-top: 1px solid rgba(61,232,154,0.15);
+  box-shadow: 0 -4px 12px rgba(61,232,154,0.08);
+}
+/* Head */
+.person .head {
+  width: 16px;
+  height: 16px;
+  background: #1a1a2e;
+  border-radius: 50%;
+  margin-bottom: -1px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+/* Rim light effect on crowd */
+.person .body::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: rgba(61,232,154,0.3);
+}
+/* Raised hands */
+.person.hands::before {
+  content: "🤘";
+  position: absolute;
+  top: -30px;
+  font-size: 1.1em;
+  animation: handRaise 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(61,232,154,0.6));
+}
+@keyframes handRaise {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50%       { transform: translateY(-8px) rotate(5deg); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-5deg); }
+  25%       { transform: rotate(0deg) scaleY(1.04); }
+  50%       { transform: rotate(5deg); }
+  75%       { transform: rotate(0deg) scaleY(0.97); }
+}
+@keyframes stageFlash {
+  from { opacity: 0.6; }
+  to   { opacity: 1; }
+}
+
+/* Content */
+.content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* Title with neon glow */
+.title-wrap { text-align: center; margin-bottom: 6px; }
+h1 {
+  font-size: 2.4em;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #3de89a;
+  text-shadow: 0 0 20px rgba(61,232,154,0.8), 0 0 60px rgba(61,232,154,0.4), 0 0 100px rgba(61,232,154,0.2);
+  animation: neonPulse 2s ease-in-out infinite;
+}
+@keyframes neonPulse {
+  0%, 100% { text-shadow: 0 0 20px rgba(61,232,154,0.8), 0 0 60px rgba(61,232,154,0.4); }
+  50%       { text-shadow: 0 0 30px rgba(61,232,154,1),   0 0 80px rgba(61,232,154,0.6), 0 0 120px rgba(61,232,154,0.3); }
+}
+.sub { color: #5a8a72; font-size: .78em; margin-bottom: 20px; letter-spacing: 2px; }
+
+/* Waveform */
+.waveform { display: flex; align-items: flex-end; gap: 3px; height: 48px; margin-bottom: 14px; }
+.bar { width: 5px; border-radius: 3px; transition: height .1s ease; box-shadow: 0 0 6px currentColor; }
+
+/* Progress */
+.prog-wrap { width: 100%; max-width: 560px; margin-bottom: 4px; }
+.prog-track { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 10px; cursor: pointer; }
+.prog-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #3de89a, #b07ee8, #f5a623); width: 0%; box-shadow: 0 0 10px rgba(61,232,154,0.5); transition: width .1s linear; }
+.time-row { display: flex; justify-content: space-between; font-size: .72em; color: #5a8a72; margin-top: 4px; margin-bottom: 14px; width: 100%; max-width: 560px; }
+
+/* Controls */
+.controls { display: flex; gap: 12px; margin-bottom: 20px; }
+.btn { padding: 10px 28px; border-radius: 8px; font-size: .85em; font-weight: 800; cursor: pointer; letter-spacing: 1px; border: 2px solid; transition: all .2s; text-transform: uppercase; }
+.btn-play { background: rgba(61,232,154,.12); border-color: #3de89a; color: #3de89a; box-shadow: 0 0 15px rgba(61,232,154,0.2); }
+.btn-play:hover { box-shadow: 0 0 25px rgba(61,232,154,0.5); }
+.btn-play.on { background: rgba(176,126,232,.12); border-color: #b07ee8; color: #b07ee8; box-shadow: 0 0 15px rgba(176,126,232,0.3); }
+.btn-reset { background: rgba(255,255,255,.04); border-color: #2a2a2a; color: #5a5a5a; }
+.btn-reset:hover { border-color: #5a5a5a; color: #aaa; }
+
+/* Lyrics box */
+.lbox {
+  width: 100%;
+  max-width: 560px;
+  background: rgba(0,0,0,0.6);
+  border: 1px solid rgba(61,232,154,0.15);
+  border-radius: 16px;
+  padding: 20px;
+  overflow-y: auto;
+  max-height: 340px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 40px rgba(61,232,154,0.05), inset 0 0 40px rgba(0,0,0,0.3);
+}
+.ll { padding: 6px 10px; border-radius: 8px; font-size: .92em; line-height: 1.7; transition: all .25s; opacity: .25; color: #9bbfb0; }
+.ll.lbl { font-size: .6em; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #2a3a30; opacity: .6; padding-top: 14px; }
+.ll.on { opacity: 1; background: rgba(255,255,255,0.05); transform: scale(1.04); color: #fff; border-left: 3px solid #3de89a; padding-left: 14px; }
+.chorus.on { color: #3de89a; font-weight: 800; font-size: 1em; text-shadow: 0 0 15px rgba(61,232,154,0.5); border-left-color: #3de89a; }
+.bridge.on  { color: #f5a623; font-weight: 700; text-shadow: 0 0 15px rgba(245,166,35,0.4); border-left-color: #f5a623; }
+.outro.on   { color: #ff6b9d; font-weight: 900; text-shadow: 0 0 15px rgba(255,107,157,0.5); border-left-color: #ff6b9d; }
+.lbl.on { background: none; transform: none; border-left: none; padding-left: 10px; }
+
+.footer { color: #2a3a30; font-size: .7em; margin-top: 16px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg"></div>
+<div class="spotlights">
+  <div class="spot"></div><div class="spot"></div><div class="spot"></div>
+  <div class="spot"></div><div class="spot"></div>
+  <div class="spot-source"></div><div class="spot-source"></div><div class="spot-source"></div>
+  <div class="spot-source"></div><div class="spot-source"></div>
+</div>
+<div class="notes-wrap" id="notesWrap"></div>
+<div class="crowd-wrap">
+  <div class="crowd-glow"></div>
+  <div class="crowd" id="crowd"></div>
+</div>
+
+<!-- Main content -->
+<div class="content">
+  <div class="title-wrap">
+    <div style="font-size:2.8em;margin-bottom:4px;animation:neonPulse 1.5s ease-in-out infinite">🎸</div>
+    <h1>The CBR Anthem</h1>
+    <p class="sub">ServiceNow CRM &middot; Fast Rock &middot; 2026</p>
+  </div>
+
+  <div class="waveform" id="wf"></div>
+
+  <div class="prog-wrap">
+    <div class="prog-track" id="pt"><div class="prog-fill" id="pf"></div></div>
+  </div>
+  <div class="time-row"><span id="el">0:00</span><span id="du">0:00</span></div>
+
+  <div class="controls">
+    <button class="btn btn-reset" id="rb">&#8635; Reset</button>
+    <button class="btn btn-play" id="pb">&#9654; Play</button>
+  </div>
+
+  <div class="lbox" id="lb"></div>
+  <p class="footer">Please do not play this during actual CBRs :)</p>
+</div>
+
+<audio id="au" src="Four-three-two-one lets GO.mp3" preload="auto"></audio>
+
+<script>
+/* Build crowd */
+var crowd = document.getElementById("crowd");
+var handPositions = [2,5,9,13,17,21,25,28,32,36,40,44];
+for (var c = 0; c < 52; c++) {
+  var p = document.createElement("div");
+  p.className = handPositions.indexOf(c) >= 0 ? "person hands" : "person";
+  p.style.animationDelay = (Math.random() * 1.2) + "s";
+  p.style.animationDuration = (0.9 + Math.random() * 0.6) + "s";
+  var head = document.createElement("div");
+  head.className = "head";
+  var body = document.createElement("div");
+  body.className = "body";
+  var bodyH = 55 + Math.floor(Math.random() * 50);
+  body.style.height = bodyH + "px";
+  p.appendChild(head);
+  p.appendChild(body);
+  crowd.appendChild(p);
+}
+
+/* Build floating notes */
+var noteSymbols = ["♩","♪","♫","♬","🎵","🎶"];
+var notesWrap = document.getElementById("notesWrap");
+for (var n = 0; n < 18; n++) {
+  var nd = document.createElement("div");
+  nd.className = "note";
+  nd.textContent = noteSymbols[n % noteSymbols.length];
+  nd.style.left = (Math.random() * 100) + "%";
+  nd.style.animationDuration = (6 + Math.random() * 8) + "s";
+  nd.style.animationDelay = (Math.random() * 8) + "s";
+  nd.style.fontSize = (0.9 + Math.random() * 1.2) + "em";
+  notesWrap.appendChild(nd);
+}
+
+/* Build waveform */
+var wf = document.getElementById("wf");
+var bars = [];
+var col = ["#3de89a","#b07ee8","#f5a623","#ff6b9d","#3de89a"];
+for (var i = 0; i < 42; i++) {
+  var b = document.createElement("div");
+  b.className = "bar";
+  b.style.height = "4px";
+  b.style.color = col[i % col.length];
+  b.style.background = col[i % col.length];
+  wf.appendChild(b);
+  bars.push(b);
+}
+
+/* Build lyrics */
+var data = [
+  [0, "lbl", "INTRO"],
+  [2, "intro", "Four-three-two-one lets GO"],
+  [13, "lbl", "VERSE 1"],
+  [16, "verse", "We are kickin off the year pipeline in our sights"],
+  [18.9, "verse", "AE and SC together gonna get it right"],
+  [21.1, "verse", "Territory analysis Sales Coach on the screen"],
+  [23.9, "verse", "Find the accounts that matter you know what I mean"],
+  [26.7, "verse", "Prioritize the at-risk the Marquee renewals due"],
+  [29.4, "verse", "Pursuit plan locked and loaded stakeholders in view"],
+  [40, "lbl", "PRE-CHORUS"],
+  [32.1, "pre", "Schedule the CBR get em in the room"],
+  [34.9, "pre", "Reverse demo ready gonna make it BOOM"],
+  [49, "lbl", "CHORUS"],
+  [37.9, "chorus", "Adoption or pipeline thats all we need"],
+  [42.9, "chorus", "CBR season yeah we are picking up speed"],
+  [48.3, "chorus", "Downsell under-deployed cross-sell or AI"],
+  [52.3, "chorus", "Pick your track and lets RIDE"],
+  [66, "lbl", "VERSE 2"],
+  [59.1, "verse", "Check the dashboard usage health in the green"],
+  [61.7, "verse", "Entitled with no usage thats a gap to be seen"],
+  [65, "verse", "Outside-in research Claude has got your back"],
+  [67, "verse", "Industry brief in ten you are right on track"],
+  [69.7, "verse", "Drop the CRM demo light em up inside"],
+  [72.5, "verse", "Roadmap slides rollin art of the possible ride"],
+  [91, "lbl", "PRE-CHORUS"],
+  [75.2, "pre", "CX Workshop Foundry if the deal is right"],
+  [78.4, "pre", "Post-CBR wellness plan keep that account tight"],
+  [100, "lbl", "CHORUS"],
+  [83.2, "chorus", "Adoption or pipeline thats all we need"],
+  [88.8, "chorus", "CBR season yeah we are picking up speed"],
+  [94.3, "chorus", "Downsell under-deployed cross-sell or AI"],
+  [98.5, "chorus", "Pick your track and lets RIDE"],
+  [117, "lbl", "BRIDGE"],
+  [104.7, "bridge", "House is on fire Escalate it NOW"],
+  [107.7, "bridge", "Engage the wider team show em how"],
+  [110, "bridge", "Success Impact CEG on the line"],
+  [113, "bridge", "One team one goal we are gonna SHINE"],
+  [134, "lbl", "FINAL CHORUS"],
+  [137.6, "chorus", "Adoption or pipeline thats all we need"],
+
+ [142.7, "chorus", "CBR season yeah we are picking up speed"],
+  [148, "chorus", "Downsell under-deployed cross-sell or AI"],
+  [151, "chorus", "Pick your track and LETS RIIIDE"],
+  [155.7, "lbl", "OUTRO"],
+  [155.9, "outro", "CRM SCs lets GO get em"]
+
+];
+
+var lb = document.getElementById("lb");
+var lns = [];
+for (var j = 0; j < data.length; j++) {
+  var d = document.createElement("div");
+  d.className = "ll " + data[j][1];
+  d.textContent = data[j][2];
+  lb.appendChild(d);
+  lns.push(d);
+}
+
+var au = document.getElementById("au");
+var pb = document.getElementById("pb");
+var pf = document.getElementById("pf");
+var el = document.getElementById("el");
+var du = document.getElementById("du");
+var raf = null;
+var act = -1;
+var ph = 0;
+
+function fmt(s) {
+  if (!s || isNaN(s)) return "0:00";
+  return Math.floor(s/60) + ":" + ("0" + Math.floor(s%60)).slice(-2);
+}
+function getAct(t) {
+  var idx = 0;
+  for (var i = 0; i < data.length; i++) { if (t >= data[i][0]) idx = i; }
+  return idx;
+}
+function stopWave() {
+  for (var i = 0; i < bars.length; i++) bars[i].style.height = "4px";
+}
+function tick() {
+  if (au.paused) return;
+  ph += 0.18;
+  for (var i = 0; i < bars.length; i++) {
+    bars[i].style.height = (Math.abs(Math.sin(ph + i * 0.45)) * 36 + 4) + "px";
+  }
+  pf.style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + "%";
+  el.textContent = fmt(au.currentTime);
+  var idx = getAct(au.currentTime);
+  if (idx !== act) {
+    if (act >= 0) lns[act].classList.remove("on");
+    act = idx;
+    lns[act].classList.add("on");
+    lns[act].scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  raf = requestAnimationFrame(tick);
+}
+pb.onclick = function() {
+  if (au.paused) {
+    au.play();
+    pb.textContent = "Pause";
+    pb.classList.add("on");
+    raf = requestAnimationFrame(tick);
+  } else {
+    au.pause();
+    pb.textContent = "Play";
+    pb.classList.remove("on");
+    cancelAnimationFrame(raf);
+    stopWave();
+  }
+};
+document.getElementById("rb").onclick = function() {
+  au.pause(); au.currentTime = 0;
+  pb.textContent = "Play";
+  pb.classList.remove("on");
+  cancelAnimationFrame(raf);
+  stopWave();
+  pf.style.width = "0%";
+  el.textContent = "0:00";
+  if (act >= 0) lns[act].classList.remove("on");
+  act = -1;
+  lb.scrollTop = 0;
+};
+au.addEventListener("loadedmetadata", function() { du.textContent = fmt(au.duration); });
+au.addEventListener("ended", function() {
+  pb.textContent = "Play";
+  pb.classList.remove("on");
+  cancelAnimationFrame(raf);
+  stopWave();
+});
+document.getElementById("pt").onclick = function(e) {
+  if (!au.duration) return;
+  var r = this.getBoundingClientRect();
+  au.currentTime = ((e.clientX - r.left) / r.width) * au.duration;
+};
+</script>
+</body>
+</html>
